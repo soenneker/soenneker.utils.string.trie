@@ -17,14 +17,21 @@ public static class TrieSimilarityStringUtil
     [Pure]
     public static double CalculateSimilarity(string s1, string s2)
     {
-        if (s1 == s2)
+        if (ReferenceEquals(s1, s2))
             return 1;
 
         int maxLength = Math.Max(s1.Length, s2.Length);
-        int commonPrefixLength = s1.AsSpan().CommonPrefixLength(s2);
-        double similarityPercentage = (double)commonPrefixLength / maxLength;
+        ReadOnlySpan<char> left = s1;
+        ReadOnlySpan<char> right = s2;
+        const int block = 64;
+        while (left.Length >= block && right.Length >= block && left[..block].SequenceEqual(right[..block]))
+        {
+            left = left[block..];
+            right = right[block..];
+        }
 
-        return similarityPercentage;
+        int common = s1.Length - left.Length + left.CommonPrefixLength(right);
+        return common == maxLength ? 1 : (double)common / maxLength;
     }
 
     /// <summary>
