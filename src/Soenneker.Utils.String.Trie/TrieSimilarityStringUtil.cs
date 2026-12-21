@@ -20,6 +20,14 @@ public static class TrieSimilarityStringUtil
         if (ReferenceEquals(s1, s2))
             return 1;
 
+        if (s1.Length != 0 && s2.Length != 0 && s1[0] != s2[0])
+            return 0;
+
+        return ComparePrefix(s1, s2);
+    }
+
+    private static double ComparePrefix(string s1, string s2)
+    {
         int maxLength = Math.Max(s1.Length, s2.Length);
         ReadOnlySpan<char> left = s1;
         ReadOnlySpan<char> right = s2;
